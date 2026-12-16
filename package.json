@@ -1,0 +1,448 @@
+{
+  "name": "agent-code-review",
+  "displayName": "Agent Code Review",
+  "description": "Review what your AI agent changed: approve or reject each change, independently of the git index.",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "mariovalney",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mariovalney/vscode-agent-code-review.git"
+  },
+  "categories": [
+    "SCM Providers",
+    "AI"
+  ],
+  "keywords": [
+    "ai",
+    "agent",
+    "review",
+    "diff",
+    "claude",
+    "codex"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Reading changes runs git, which can execute filters configured by the repository."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "configurationDefaults": {
+      "diffEditor.codeLens": true,
+      "workbench.colorCustomizations": {
+        "diffEditor.insertedLineBackground": "#9bb95533",
+        "diffEditor.removedLineBackground": "#ff000033",
+        "diffEditor.insertedTextBackground": "#00000000",
+        "diffEditor.removedTextBackground": "#00000000",
+        "diffEditorOverview.insertedForeground": "#9bb95599",
+        "diffEditorOverview.removedForeground": "#ff000066"
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agentCodeReview",
+          "title": "Agent Code Review",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "agentCodeReview": [
+        {
+          "id": "agentCodeReview.changes",
+          "name": "Changes",
+          "icon": "media/icon.svg",
+          "contextualTitle": "Agent Code Review"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "agentCodeReview.changes",
+        "contents": "There are no uncommitted changes to review."
+      }
+    ],
+    "commands": [
+      {
+        "command": "agentCodeReview.refresh",
+        "title": "Refresh",
+        "category": "Agent Review",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "agentCodeReview.openNext",
+        "title": "Review Next File",
+        "category": "Agent Review",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "agentCodeReview.approveAll",
+        "title": "Approve All Changes",
+        "category": "Agent Review",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "agentCodeReview.openChange",
+        "title": "Open Changes",
+        "category": "Agent Review",
+        "icon": "$(diff-single)"
+      },
+      {
+        "command": "agentCodeReview.openFile",
+        "title": "Open File",
+        "category": "Agent Review",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "agentCodeReview.approveChange",
+        "title": "Approve Change at Cursor",
+        "category": "Agent Review"
+      },
+      {
+        "command": "agentCodeReview.rejectChange",
+        "title": "Reject Change at Cursor",
+        "category": "Agent Review"
+      },
+      {
+        "command": "agentCodeReview.approveFile",
+        "title": "Approve File",
+        "category": "Agent Review",
+        "icon": "$(check)"
+      },
+      {
+        "command": "agentCodeReview.rejectFile",
+        "title": "Reject File",
+        "category": "Agent Review",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "agentCodeReview.markPending",
+        "title": "Mark File as Pending",
+        "category": "Agent Review",
+        "icon": "$(circle-slash)"
+      },
+      {
+        "command": "agentCodeReview.openPrevious",
+        "title": "Review Previous File",
+        "category": "Agent Review",
+        "icon": "$(arrow-left)"
+      },
+      {
+        "command": "agentCodeReview.nextChange",
+        "title": "Go to Next Change",
+        "category": "Agent Review"
+      },
+      {
+        "command": "agentCodeReview.previousChange",
+        "title": "Go to Previous Change",
+        "category": "Agent Review"
+      },
+      {
+        "command": "agentCodeReview.rejectAll",
+        "title": "Reject All Changes",
+        "category": "Agent Review",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "agentCodeReview.approveActiveFile",
+        "title": "Approve File",
+        "category": "Agent Review"
+      },
+      {
+        "command": "agentCodeReview.rejectActiveFile",
+        "title": "Reject File",
+        "category": "Agent Review"
+      },
+      {
+        "command": "agentCodeReview.viewAsTree",
+        "title": "View as Tree",
+        "category": "Agent Review",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "agentCodeReview.viewAsList",
+        "title": "View as List",
+        "category": "Agent Review",
+        "icon": "$(list-flat)"
+      },
+      {
+        "command": "agentCodeReview.approveFolder",
+        "title": "Approve Folder",
+        "category": "Agent Review",
+        "icon": "$(check)"
+      },
+      {
+        "command": "agentCodeReview.rejectFolder",
+        "title": "Reject Folder",
+        "category": "Agent Review",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "agentCodeReview.markFolderPending",
+        "title": "Mark Folder as Pending",
+        "category": "Agent Review",
+        "icon": "$(circle-slash)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "agentCodeReview.approveActiveFile",
+          "when": "false"
+        },
+        {
+          "command": "agentCodeReview.rejectActiveFile",
+          "when": "false"
+        },
+        {
+          "command": "agentCodeReview.approveFolder",
+          "when": "false"
+        },
+        {
+          "command": "agentCodeReview.rejectFolder",
+          "when": "false"
+        },
+        {
+          "command": "agentCodeReview.markFolderPending",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "agentCodeReview.openNext",
+          "when": "view == agentCodeReview.changes && agentCodeReview.hasPending",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agentCodeReview.rejectAll",
+          "when": "view == agentCodeReview.changes && agentCodeReview.hasPending",
+          "group": "navigation@2"
+        },
+        {
+          "command": "agentCodeReview.approveAll",
+          "when": "view == agentCodeReview.changes && agentCodeReview.hasPending",
+          "group": "navigation@3"
+        },
+        {
+          "command": "agentCodeReview.refresh",
+          "when": "view == agentCodeReview.changes",
+          "group": "2_refresh"
+        },
+        {
+          "command": "agentCodeReview.viewAsTree",
+          "when": "view == agentCodeReview.changes && agentCodeReview.layout == list",
+          "group": "1_layout"
+        },
+        {
+          "command": "agentCodeReview.viewAsList",
+          "when": "view == agentCodeReview.changes && agentCodeReview.layout == tree",
+          "group": "1_layout"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "agentCodeReview.openFile",
+          "when": "view == agentCodeReview.changes && viewItem =~ /^file/",
+          "group": "inline@1"
+        },
+        {
+          "command": "agentCodeReview.rejectFile",
+          "when": "view == agentCodeReview.changes && viewItem == file.pending",
+          "group": "inline@2"
+        },
+        {
+          "command": "agentCodeReview.approveFile",
+          "when": "view == agentCodeReview.changes && viewItem == file.pending",
+          "group": "inline@3"
+        },
+        {
+          "command": "agentCodeReview.markPending",
+          "when": "view == agentCodeReview.changes && viewItem == file.approved",
+          "group": "inline@3"
+        },
+        {
+          "command": "agentCodeReview.openChange",
+          "when": "view == agentCodeReview.changes && viewItem =~ /^file/",
+          "group": "1_open@1"
+        },
+        {
+          "command": "agentCodeReview.approveFile",
+          "when": "view == agentCodeReview.changes && viewItem == file.pending",
+          "group": "2_review@1"
+        },
+        {
+          "command": "agentCodeReview.rejectFile",
+          "when": "view == agentCodeReview.changes && viewItem == file.pending",
+          "group": "2_review@2"
+        },
+        {
+          "command": "agentCodeReview.markPending",
+          "when": "view == agentCodeReview.changes && viewItem == file.approved",
+          "group": "2_review@3"
+        },
+        {
+          "command": "agentCodeReview.rejectFolder",
+          "when": "view == agentCodeReview.changes && viewItem == folder.pending",
+          "group": "inline@2"
+        },
+        {
+          "command": "agentCodeReview.rejectFolder",
+          "when": "view == agentCodeReview.changes && viewItem == folder.pending",
+          "group": "2_review@2"
+        },
+        {
+          "command": "agentCodeReview.approveFolder",
+          "when": "view == agentCodeReview.changes && viewItem == folder.pending",
+          "group": "inline@3"
+        },
+        {
+          "command": "agentCodeReview.approveFolder",
+          "when": "view == agentCodeReview.changes && viewItem == folder.pending",
+          "group": "2_review@3"
+        },
+        {
+          "command": "agentCodeReview.markFolderPending",
+          "when": "view == agentCodeReview.changes && viewItem == folder.approved",
+          "group": "inline@3"
+        },
+        {
+          "command": "agentCodeReview.markFolderPending",
+          "when": "view == agentCodeReview.changes && viewItem == folder.approved",
+          "group": "2_review@3"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "agentCodeReview.openChange",
+          "when": "!isInDiffEditor && resourcePath in agentCodeReview.pendingPaths",
+          "group": "navigation@-5"
+        },
+        {
+          "command": "agentCodeReview.openPrevious",
+          "when": "agentCodeReview.reviewing",
+          "group": "navigation@-4"
+        },
+        {
+          "command": "agentCodeReview.openNext",
+          "when": "agentCodeReview.hasPending && isInDiffEditor",
+          "group": "navigation@-3"
+        },
+        {
+          "command": "agentCodeReview.rejectActiveFile",
+          "when": "resourcePath in agentCodeReview.pendingPaths",
+          "group": "navigation@-2"
+        },
+        {
+          "command": "agentCodeReview.approveActiveFile",
+          "when": "resourcePath in agentCodeReview.pendingPaths",
+          "group": "navigation@-1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "agentCodeReview.approveChange",
+        "key": "ctrl+y",
+        "mac": "cmd+y",
+        "when": "agentCodeReview.reviewing && editorTextFocus"
+      },
+      {
+        "command": "agentCodeReview.rejectChange",
+        "key": "ctrl+n",
+        "mac": "cmd+n",
+        "when": "agentCodeReview.reviewing && editorTextFocus"
+      },
+      {
+        "command": "agentCodeReview.approveFile",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "agentCodeReview.reviewing && editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Agent Code Review",
+      "properties": {
+        "agentCodeReview.openPendingFilesInReview": {
+          "type": "string",
+          "enum": [
+            "no",
+            "always",
+            "on-reviewing"
+          ],
+          "default": "on-reviewing",
+          "enumDescriptions": [
+            "Files open in the regular editor, with their pending changes highlighted.",
+            "Files with pending changes always open in the review.",
+            "Files with pending changes open in the review while the Agent Code Review view is visible."
+          ],
+          "description": "Whether a file with pending changes opens in the review instead of the regular editor. This applies to every way of opening a file, including links in your agent's chat."
+        },
+        "agentCodeReview.goToNextChange": {
+          "type": "string",
+          "enum": [
+            "off",
+            "always",
+            "on-reviewing"
+          ],
+          "default": "on-reviewing",
+          "enumDescriptions": [
+            "The cursor stays where it is.",
+            "The cursor always moves to the next change.",
+            "The cursor moves to the next change while the Agent Code Review view is visible."
+          ],
+          "description": "Whether to go to the next pending change of the file after approving or rejecting one."
+        },
+        "agentCodeReview.exclude": {
+          "type": "object",
+          "scope": "resource",
+          "default": {},
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "markdownDescription": "[Glob patterns](https://code.visualstudio.com/docs/editor/glob-patterns) of files that need no review, such as `test` or `**/openapi.yaml`. They are listed apart and never pending. Patterns are relative to the workspace folder, and one that matches a folder covers everything in it. Patterns from user and workspace settings add up; set one to `false` to turn it off."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "node --test \"test/core/*.test.ts\"",
+    "test:integration": "npm run build && node test/integration/run.mjs",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^22.20.8",
+    "@types/picomatch": "^4.0.3",
+    "@types/vscode": "^1.100.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "diff": "^9.0.0",
+    "esbuild": "^0.28.2",
+    "picomatch": "^4.0.7",
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2"
+  }
+}

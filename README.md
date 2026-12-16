@@ -1,2 +1,95 @@
-# vscode-agent-code-review
-A VS Code extension improve workflow for reviewing IA work
+# Agent Code Review
+
+A VS Code extension that improves the workflow of reviewing AI work. It also runs in forks such as Cursor.
+
+When your agent finishes, the **Agent Code Review** view lists every uncommitted file. Open one to see its changes inline, in the real and editable file, and decide on each of them. To ask for something different, talk to your agent as usual: the extension has no comments of its own.
+
+## Reviewing
+
+| Action                   | Where                   | Shortcut in the review diff      | Effect                                                   |
+| ------------------------ | ----------------------- | -------------------------------- | -------------------------------------------------------- |
+| Approve a change         | Below the change        | <kbd>Ctrl</kbd>+<kbd>Y</kbd>     | The change leaves the diff. The file is not touched.     |
+| Reject a change          | Below the change        | <kbd>Ctrl</kbd>+<kbd>N</kbd>     | The change is reverted in the file. Undo brings it back. |
+| Approve a file           | List and editor title   | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Approves everything pending in the file.                 |
+| Reject a file            | List and editor title   |                                  | Reverts everything pending in the file, after asking.    |
+| Approve or reject all    | View title              |                                  | The same for every pending file. Rejecting asks first.   |
+| Previous and next change | Below the change        |                                  | Goes around at the ends.                                 |
+| Previous and next file   | Editor title            |                                  | Opens the closest file with something pending.           |
+| Mark file as pending     | List, on approved files |                                  | Forgets the approvals of that file.                      |
+
+On macOS the shortcuts use <kbd>Cmd</kbd>. They only replace the editor's own while a review diff is focused.
+Files opened outside the review also show what is pending: new lines are highlighted, and a note tells how many lines were removed, with their text on hover.
+
+The list groups files by folder. The view's **…** menu switches to a flat list. In the folder layout, whole folders can be approved or rejected.
+
+You can drag the view anywhere VS Code allows, including the secondary side bar, next to your agent's chat.
+
+## Settings
+
+| Setting                                    | Values                                    | Effect                                                                                                                                                                                                            |
+| ------------------------------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agentCodeReview.openPendingFilesInReview` | `no`, `always`, `on-reviewing` (default)  | Opens files that have pending changes in the review, however they are opened. This includes links in your agent's chat. To get the regular editor anyway, use **Open File** from the list or the command palette. |
+| `agentCodeReview.goToNextChange`           | `off`, `always`, `on-reviewing` (default) | Moves the cursor to the next change of the file after you approve or reject one.                                                                                                                                  |
+| `agentCodeReview.exclude`                  | Glob patterns                             | Files that need no review. See below.                                                                                                                                                                             |
+
+`on-reviewing` applies while the Agent Code Review view is visible.
+
+### Excluding files
+
+`agentCodeReview.exclude` works like the editor's own `files.exclude`:
+
+```json
+"agentCodeReview.exclude": {
+  "test": true,
+  "**/openapi.yaml": true
+}
+```
+
+- Patterns are relative to the workspace folder. `test` is the folder at its top, with everything in it, and `**/test` is any folder with that name.
+- Put patterns in your user settings to apply them everywhere, or in the workspace settings for one project. Both add up, and a workspace can turn off a user pattern by setting it to `false`.
+- Excluded files stay visible in a collapsed **Excluded** group, but they are never pending. Removing the pattern brings them back to review.
+
+### Colours
+
+The extension sets quieter default colours for diffs. They apply to every diff in the editor, because VS Code does not allow colours for a single one. To choose your own:
+
+```json
+"workbench.colorCustomizations": {
+  "diffEditor.insertedLineBackground": "#9bb95533",
+  "diffEditor.removedLineBackground": "#ff000033",
+  "diffEditor.insertedTextBackground": "#00000000",
+  "diffEditor.removedTextBackground": "#00000000"
+}
+```
+
+The two `Text` colours mark the exact words that changed. They are transparent by default here.
+
+## How approvals work
+
+- Approving is separate from staging. Staging a file does not approve it, and approving does not stage it.
+- If the agent edits a file you already approved, only the new edits become pending.
+- An approval lasts until the file is committed. Files left out of a commit keep theirs. If only part of a file is committed, the rest of that file becomes pending again.
+- Approvals are kept in VS Code's workspace storage, not in your project.
+
+## Known limits
+
+- VS Code does not let extensions draw removed lines inside a regular editor, so they only show in full in the review diff. The approve and reject actions appear in both.
+- Binary files, files that are not UTF-8 and files over 5 MB can only be reviewed as a whole.
+- Changes that affect only line endings or file permissions are not listed.
+- A renamed file is listed as one deleted and one added file.
+
+## Ideas for later
+
+- A setting to stage files when they are approved.
+- Showing the list inside the agent's own panel.
+
+## Development
+
+```sh
+npm install
+npm run check              # types, lint and unit tests
+npm run test:integration   # runs inside a downloaded VS Code
+npm run package            # builds the .vsix
+```
+
+Press <kbd>F5</kbd> to try the extension in a new window. To run the integration tests in an editor you already have, set `VSCODE_PATH` to its executable. On Linux, `VSCODE_ARGS="--ozone-platform=headless"` runs them without opening a window.
