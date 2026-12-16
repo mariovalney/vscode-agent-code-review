@@ -1,6 +1,6 @@
 # Contributing
 
-Issues and pull requests are welcome. For anything large, open an issue first so we can agree on the approach.
+Before a large change, open an issue to agree on the approach.
 
 ## Setup
 
@@ -25,8 +25,8 @@ The integration tests accept these environment variables:
 
 ## How the code is organized
 
-- `src/core` has the logic that does not depend on VS Code: reading git, comparing text, tracking approvals and matching paths. Its tests run on plain Node.js.
-- `src` connects that logic to the editor. `RepositoryReview` holds the state of one repository, and the views only read from it.
+- `src/core` reads git, compares text, tracks approvals and matches paths. It does not depend on VS Code, so its tests run on plain Node.js.
+- `src` connects it to the editor. `RepositoryReview` holds the state of one repository, and the views only read from it.
 
 ## Versions
 

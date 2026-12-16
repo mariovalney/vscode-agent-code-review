@@ -1,7 +1,7 @@
 {
   "name": "agent-code-review",
   "displayName": "Agent Code Review",
-  "description": "Review what your AI agent changed: approve or reject each change inline, independently of what is staged in git.",
+  "description": "Approve or reject what your AI agent changed, one change at a time, without touching what is staged in git.",
   "version": "1.0.0",
   "publisher": "mariovalney",
   "license": "MIT",
@@ -393,11 +393,11 @@
           ],
           "default": "on-reviewing",
           "enumDescriptions": [
-            "Files open in the regular editor, with their pending changes highlighted.",
-            "Files with pending changes always open in the review.",
-            "Files with pending changes open in the review while the Agent Code Review view is visible."
+            "Files open in the regular editor.",
+            "Files with pending changes open in the review diff.",
+            "Files with pending changes open in the review diff while the Agent Code Review view is visible."
           ],
-          "description": "Whether a file with pending changes opens in the review instead of the regular editor. This applies to every way of opening a file, including links in your agent's chat."
+          "description": "Opens files with pending changes in the review diff, including those opened from links in an agent's chat."
         },
         "agentCodeReview.goToNextChange": {
           "type": "string",
@@ -408,11 +408,11 @@
           ],
           "default": "on-reviewing",
           "enumDescriptions": [
-            "Nothing moves.",
-            "Always goes to the next change.",
+            "Stays in place.",
+            "Goes to the next change.",
             "Goes to the next change while the Agent Code Review view is visible."
           ],
-          "description": "Whether to go to the next pending change after approving or rejecting one. After the last change of a file, the next pending file opens."
+          "description": "Goes to the next pending change after you approve or reject one. After the last change of a file, the next pending file opens."
         },
         "agentCodeReview.exclude": {
           "type": "object",
@@ -421,7 +421,7 @@
           "additionalProperties": {
             "type": "boolean"
           },
-          "markdownDescription": "[Glob patterns](https://code.visualstudio.com/docs/editor/glob-patterns) of files that need no review, such as `test` or `**/openapi.yaml`. They are listed apart and never pending. Patterns are relative to the workspace folder, and one that matches a folder covers everything in it. Patterns from user and workspace settings add up; set one to `false` to turn it off."
+          "markdownDescription": "[Glob patterns](https://code.visualstudio.com/docs/editor/glob-patterns) of files that need no review, such as `test` or `**/openapi.yaml`. They are relative to the workspace folder, and one that matches a folder covers everything in it. Patterns from user and workspace settings add up. Set one to `false` to turn it off."
         }
       }
     }

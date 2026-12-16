@@ -2,7 +2,7 @@
 
 Report problems and suggest ideas in the [issue tracker](https://github.com/mariovalney/vscode-agent-code-review/issues).
 
-For a problem, please include:
+When you report a problem, include:
 
 - the editor and its version, from **Help: About**;
 - the version of the extension;

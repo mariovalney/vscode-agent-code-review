@@ -1,46 +1,57 @@
 # Agent Code Review
 
-Review what your AI agent changed, one change at a time, without touching what is staged.
+Approve or reject what your AI agent changed, one change at a time. What you have staged in git stays as it is.
 
-When the agent finishes, the **Agent Code Review** view lists every uncommitted file. Open one to see its changes inline, in the real and editable file, and approve or reject each of them. To ask for something different, talk to your agent as usual: the extension works with any agent, because it only looks at your files.
+The Agent Code Review view lists every uncommitted file. Open one to see its changes inline and decide on each of them. The diff is over the file itself, so you can also edit it there. It works with any agent, because it compares your files with the last commit. If you want something done differently, ask in the agent's own chat.
 
 ![The list of changed files next to a review diff, with approve and reject actions below each change](docs/images/review.png)
 
-It runs in VS Code 1.100 or later and in forks such as Cursor. It needs git and a trusted workspace.
+You need VS Code 1.100 or later, or a fork such as Cursor, with git installed and the workspace trusted.
 
-## Reviewing
+## Reviewing changes
 
-| Action                   | Where                   | Shortcut in the review diff      | Effect                                                   |
-| ------------------------ | ----------------------- | -------------------------------- | -------------------------------------------------------- |
-| Approve a change         | Below the change        | <kbd>Ctrl</kbd>+<kbd>Y</kbd>     | The change leaves the diff. The file is not touched.     |
-| Reject a change          | Below the change        | <kbd>Ctrl</kbd>+<kbd>N</kbd>     | The change is reverted in the file. Undo brings it back. |
-| Approve a file           | List and editor title   | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Approves everything pending in the file.                 |
-| Reject a file            | List and editor title   |                                  | Reverts everything pending in the file, after asking.    |
-| Approve or reject all    | View title              |                                  | The same for every pending file. Rejecting asks first.   |
-| Previous and next change | Below the change        |                                  | Goes around at the ends.                                 |
-| Previous and next file   | Editor title            |                                  | Opens the closest file with something pending.           |
-| Mark file as pending     | List, on approved files |                                  | Forgets the approvals of that file.                      |
+The actions are below each change. Approving takes the change out of the diff and leaves the file alone. Rejecting puts the old text back in the file, and Undo reverses it.
 
-On macOS the shortcuts use <kbd>Cmd</kbd>. They only replace the editor's own while a review diff is focused.
-Files opened outside the review also show what is pending: new lines are highlighted, and a note tells how many lines were removed, with their text on hover.
+| Action             | Shortcut                         |
+| ------------------ | -------------------------------- |
+| Approve the change | <kbd>Ctrl</kbd>+<kbd>Y</kbd>     |
+| Reject the change  | <kbd>Ctrl</kbd>+<kbd>N</kbd>     |
+| Approve the file   | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> |
 
-The list groups files by folder. The view's **…** menu switches to a flat list. In the folder layout, whole folders can be approved or rejected, always after a confirmation.
+On macOS, use <kbd>Cmd</kbd>. These shortcuts replace the editor's own only while a review diff is focused.
 
-You can drag the view anywhere VS Code allows, including the secondary side bar, next to your agent's chat.
+You can also approve or reject whole files from the list and the editor title, folders from the list, and everything at once from the view title. Approving a folder asks for confirmation, and so does rejecting anything larger than a single change. To take back the approvals of a file, use **Mark File as Pending** in the list.
+
+Regular editors show pending changes too. New lines are highlighted, and a note tells how many lines were removed. Hover over that line to read them.
+
+Files are grouped by folder, and the **…** menu of the view switches to a flat list. The view can be dragged elsewhere, for example to the secondary side bar, next to the agent's chat.
+
+## Approvals
+
+- Staging a file does not approve it, and approving a file does not stage it.
+- If the agent edits a file you already approved, only the new edits become pending.
+- An approval lasts until the file is committed. Files left out of the commit keep theirs. If you commit only part of a file, the rest of it becomes pending again.
+- Approvals are saved in the editor's workspace storage, outside your project.
 
 ## Settings
 
-| Setting                                    | Values                                    | Effect                                                                                                                                                                                                            |
-| ------------------------------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agentCodeReview.openPendingFilesInReview` | `no`, `always`, `on-reviewing` (default)  | Opens files that have pending changes in the review, however they are opened. This includes links in your agent's chat. To get the regular editor anyway, use **Open File** from the list or the command palette. |
-| `agentCodeReview.goToNextChange`           | `off`, `always`, `on-reviewing` (default) | Goes to the next change after you approve or reject one. After the last change of a file, the next pending file opens.                                                                                            |
-| `agentCodeReview.exclude`                  | Glob patterns                             | Files that need no review. See below.                                                                                                                                                                             |
+### `agentCodeReview.openPendingFilesInReview`
 
-`on-reviewing` applies while the Agent Code Review view is visible.
+Opens files with pending changes in the review diff, including those you open from links in the agent's chat.
 
-### Excluding files
+- `no`: files open in the regular editor.
+- `always`: files with pending changes open in the review diff.
+- `on-reviewing` (default): the same as `always`, but only while the Agent Code Review view is visible.
 
-`agentCodeReview.exclude` works like the editor's own `files.exclude`:
+To open the regular editor anyway, use **Open File** in the list or in the command palette.
+
+### `agentCodeReview.goToNextChange`
+
+Goes to the next pending change after you approve or reject one. After the last change of a file, the next pending file opens. The values are `off`, `always` and `on-reviewing` (default).
+
+### `agentCodeReview.exclude`
+
+Glob patterns of files that need no review, in the same format as `files.exclude`:
 
 ```json
 "agentCodeReview.exclude": {
@@ -50,12 +61,12 @@ You can drag the view anywhere VS Code allows, including the secondary side bar,
 ```
 
 - Patterns are relative to the workspace folder. `test` is the folder at its top, with everything in it, and `**/test` is any folder with that name.
-- Put patterns in your user settings to apply them everywhere, or in the workspace settings for one project. Both add up, and a workspace can turn off a user pattern by setting it to `false`.
-- Excluded files stay visible in a collapsed **Excluded** group, but they are never pending. Removing the pattern brings them back to review.
+- Patterns from user and workspace settings add up. A workspace can turn off a user pattern by setting it to `false`.
+- Excluded files are listed in a collapsed group and are never pending.
 
 ### Colors
 
-The colors come from your theme, as in any other diff. Many themes also mark the exact words that changed, with a second color over the line. For the quieter look of the picture above, add this to your settings:
+The diff uses the colors of your theme. Many themes mark the exact words that changed with a second color over the line. To remove it and get the colors of the picture above, add this to your settings:
 
 ```json
 "workbench.colorCustomizations": {
@@ -68,22 +79,15 @@ The colors come from your theme, as in any other diff. Many themes also mark the
 }
 ```
 
-The last two digits of each color are its opacity. VS Code applies these colors to every diff. To limit them to one theme, put them inside a block with its name, such as `"[Monokai]": { }`.
+The last two digits of each color are its opacity. These settings affect every diff in the editor. To limit them to one theme, put them inside a block with its name, such as `"[Monokai]": { }`.
 
-## How approvals work
+## Limitations
 
-- Approving is separate from staging. Staging a file does not approve it, and approving does not stage it.
-- If the agent edits a file you already approved, only the new edits become pending.
-- An approval lasts until the file is committed. Files left out of a commit keep theirs. If only part of a file is committed, the rest of that file becomes pending again.
-- Approvals are kept in VS Code's workspace storage, not in your project.
-
-## Known limits
-
+- VS Code does not let extensions draw removed lines inside a regular editor. To see them in place, open the review diff.
 - The extension turns on `diffEditor.codeLens` by default, because the actions below each change depend on it. Other diffs then show code lenses too.
-- VS Code does not let extensions draw removed lines inside a regular editor, so they only show in full in the review diff. The approve and reject actions appear in both.
-- Binary files, files that are not UTF-8 and files over 5 MB can only be reviewed as a whole.
+- Binary files, files that are not UTF-8 and files over 5 MB can only be approved or rejected as a whole.
 - Changes that affect only line endings or file permissions are not listed.
-- A renamed file is listed as one deleted and one added file.
+- A renamed file is listed as one deleted file and one added file.
 
 ## Ideas for later
 
@@ -92,8 +96,8 @@ The last two digits of each color are its opacity. VS Code applies these colors 
 
 ## Privacy
 
-The extension collects nothing and makes no network requests. It runs git on your machine to read your changes.
+The extension collects no data and makes no network requests. It runs git on your machine to read your changes.
 
 ## Contributing
 
-The code is open source under the [MIT license](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) to work on it, [SUPPORT.md](SUPPORT.md) to report a problem, and [CHANGELOG.md](CHANGELOG.md) for what is new.
+The code is under the [MIT license](LICENSE). To work on it, read [CONTRIBUTING.md](CONTRIBUTING.md). To report a problem, read [SUPPORT.md](SUPPORT.md).
