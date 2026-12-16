@@ -35,8 +35,6 @@ writeFileSync(
   JSON.stringify({
     'diffEditor.renderSideBySide': false,
     'files.enableTrash': false,
-    'workbench.colorTheme': 'Monokai',
-    'workbench.colorCustomizations': { 'editor.background': '#272822' },
   }),
 );
 

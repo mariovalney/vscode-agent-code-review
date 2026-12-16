@@ -266,13 +266,6 @@ async function suite(manager: ReviewManager): Promise<void> {
   await setting('no');
   step('opens pending files in the review according to the setting');
 
-  const colors = vscode.workspace
-    .getConfiguration('workbench')
-    .get<Record<string, string>>('colorCustomizations', {});
-  assert.equal(colors['diffEditor.insertedTextBackground'], '#00000000');
-  assert.equal(colors['editor.background'], '#272822');
-  step('diff colors add to those of the user');
-
   const exclude = (patterns: object | undefined, target: vscode.ConfigurationTarget) =>
     vscode.workspace.getConfiguration('agentCodeReview').update('exclude', patterns, target);
   const excluded = () =>

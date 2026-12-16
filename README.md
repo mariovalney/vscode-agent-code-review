@@ -55,18 +55,20 @@ You can drag the view anywhere VS Code allows, including the secondary side bar,
 
 ### Colors
 
-The extension sets quieter default colors for diffs. They apply to every diff in the editor, because VS Code does not allow colors for a single one. To choose your own:
+The colors come from your theme, as in any other diff. Many themes also mark the exact words that changed, with a second color over the line. For the quieter look of the picture above, add this to your settings:
 
 ```json
 "workbench.colorCustomizations": {
   "diffEditor.insertedLineBackground": "#9bb95533",
   "diffEditor.removedLineBackground": "#ff000033",
   "diffEditor.insertedTextBackground": "#00000000",
-  "diffEditor.removedTextBackground": "#00000000"
+  "diffEditor.removedTextBackground": "#00000000",
+  "diffEditorOverview.insertedForeground": "#9bb95599",
+  "diffEditorOverview.removedForeground": "#ff000066"
 }
 ```
 
-The two `Text` colors mark the exact words that changed. They are transparent by default here.
+The last two digits of each color are its opacity. VS Code applies these colors to every diff. To limit them to one theme, put them inside a block with its name, such as `"[Monokai]": { }`.
 
 ## How approvals work
 
@@ -77,6 +79,7 @@ The two `Text` colors mark the exact words that changed. They are transparent by
 
 ## Known limits
 
+- The extension turns on `diffEditor.codeLens` by default, because the actions below each change depend on it. Other diffs then show code lenses too.
 - VS Code does not let extensions draw removed lines inside a regular editor, so they only show in full in the review diff. The approve and reject actions appear in both.
 - Binary files, files that are not UTF-8 and files over 5 MB can only be reviewed as a whole.
 - Changes that affect only line endings or file permissions are not listed.
