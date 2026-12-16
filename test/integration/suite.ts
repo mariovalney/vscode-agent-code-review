@@ -267,26 +267,37 @@ async function suite(manager: ReviewManager): Promise<void> {
   assert.deepEqual(names(true), []);
   step('everything is approved at once');
 
-  // Nobody can answer the confirmation here.
-  Object.assign(vscode.window, { showWarningMessage: async () => 'Reject' });
+  // Nobody can answer the confirmations here.
+  let answer: string | undefined;
+  Object.assign(vscode.window, { showWarningMessage: async () => answer });
   const committed = git('show', 'HEAD:src/app.ts');
   for (const file of manager.files) {
     await invoke('markPending', file.uri);
   }
+  const files = manager.files.filter((file) => file.path.startsWith('src/'));
+  const folder = {
+    kind: 'folder',
+    review: files[0]?.review,
+    state: 'pending',
+    folder: { path: 'src', name: 'src', folders: [], files },
+  };
+  await invoke('approveFolder', folder);
+  await invoke('rejectFolder', folder);
+  assert.equal(names(true).length, manager.files.length);
+  answer = 'Approve';
+  await invoke('approveFolder', folder);
+  assert.deepEqual(names(true), ['image.bin']);
+  await invoke('markFolderPending', folder);
+  step('folders are only approved or rejected after a confirmation');
+
+  answer = 'Reject';
   await invoke('rejectFile', uriOf('src/app.ts'));
   assert.equal(read('src/app.ts'), committed);
   await invoke('rejectFile', uriOf('src/deleted.ts'));
   assert.equal(read('src/deleted.ts'), 'gone\n');
   await invoke('rejectFile', uriOf('src/new.ts'));
   assert.ok(!existsSync(join(root, 'src/new.ts')));
-  const files = manager.files.filter((file) => file.path.startsWith('src/'));
-  const folder = { path: 'src', name: 'src', folders: [], files };
-  await invoke('rejectFolder', {
-    kind: 'folder',
-    review: files[0]?.review,
-    state: 'pending',
-    folder,
-  });
+  await invoke('rejectFolder', folder);
   assert.equal(read('src/staged.ts'), spaced);
   assert.deepEqual(names(true), ['image.bin']);
   await invoke('rejectAll');

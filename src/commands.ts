@@ -14,6 +14,9 @@ type Target = vscode.Uri | ChangesNode | undefined;
 const APPROVE_FILE = 'agentCodeReview.approveFile';
 const REJECT_FILE = 'agentCodeReview.rejectFile';
 
+/** Files named in a confirmation before it gets too tall. */
+const MAX_LISTED = 10;
+
 /** Something the user should know about, as opposed to a defect. */
 class ReviewError extends Error {}
 
@@ -83,9 +86,12 @@ export function registerCommands(
 
     // Folders share the behaviour of files, under commands of their own for the sake of the titles.
     ...['approveFile', 'approveFolder'].map((name) =>
-      register(name, (target: Target, selection?: ChangesNode[]) =>
-        byReview(filesFor(target, selection), (review, files) => review.approve(files)),
-      ),
+      register(name, async (target: Target, selection?: ChangesNode[]) => {
+        const files = filesFor(target, selection);
+        if (!includesFolder(target, selection) || (await confirmApprove(files))) {
+          await byReview(files, (review, own) => review.approve(own));
+        }
+      }),
     ),
     ...['markPending', 'markFolderPending'].map((name) =>
       register(name, (target: Target, selection?: ChangesNode[]) =>
@@ -237,6 +243,28 @@ async function rejectFiles(files: ReviewFile[]): Promise<void> {
     }
     await byReview(pending, (review) => review.refresh());
   }
+}
+
+function includesFolder(target: Target, selection: ChangesNode[] = []): boolean {
+  const nodes = target && 'kind' in target ? [target, ...selection] : selection;
+  return nodes.some((node) => node.kind !== 'file');
+}
+
+/** Folders are approved without looking at each file, so it takes more than one click. */
+async function confirmApprove(files: ReviewFile[]): Promise<boolean> {
+  const subject = files.length === 1 ? files[0]?.path : `all ${files.length} files`;
+  const choice = await vscode.window.showWarningMessage(
+    `Approve the pending changes in ${subject}?`,
+    {
+      modal: true,
+      detail: files
+        .map((file) => file.path)
+        .slice(0, MAX_LISTED)
+        .join('\n'),
+    },
+    'Approve',
+  );
+  return choice === 'Approve';
 }
 
 async function confirmReject(files: ReviewFile[]): Promise<boolean> {

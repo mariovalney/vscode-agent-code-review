@@ -20,7 +20,7 @@ When your agent finishes, the **Agent Code Review** view lists every uncommitted
 On macOS the shortcuts use <kbd>Cmd</kbd>. They only replace the editor's own while a review diff is focused.
 Files opened outside the review also show what is pending: new lines are highlighted, and a note tells how many lines were removed, with their text on hover.
 
-The list groups files by folder. The view's **…** menu switches to a flat list. In the folder layout, whole folders can be approved or rejected.
+The list groups files by folder. The view's **…** menu switches to a flat list. In the folder layout, whole folders can be approved or rejected, always after a confirmation.
 
 You can drag the view anywhere VS Code allows, including the secondary side bar, next to your agent's chat.
 
