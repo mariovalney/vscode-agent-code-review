@@ -15,7 +15,7 @@ First public version.
 - Highlights for pending changes in regular editors, with the removed text on hover.
 - Shortcuts in the review diff to approve or reject a change and to approve the file.
 - `agentCodeReview.openPendingFilesInReview`, to open files with pending changes in the review, including from links in an agent's chat.
-- `agentCodeReview.goToNextChange`, to move to the next change after deciding on one.
+- `agentCodeReview.goToNextChange`, to move to the next change, or the next file, after deciding on one.
 - `agentCodeReview.exclude`, to leave out files that need no review.
 
 [1.0.0]: https://github.com/mariovalney/vscode-agent-code-review/releases/tag/v1.0.0

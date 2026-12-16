@@ -57,6 +57,29 @@ export function registerCommands(
     return [file];
   };
 
+  /**
+   * To be called before a decision about a file. The result, called after it, opens the next
+   * pending file if nothing is left in this one. The order is taken first because a rejected file
+   * may leave the list.
+   */
+  const planNextFile = (uri: vscode.Uri | undefined): (() => Promise<void>) => {
+    const current = uri && manager.file(realUri(uri));
+    if (!current?.pending) {
+      return async () => {};
+    }
+    const pending = manager.pendingFiles;
+    const index = pending.indexOf(current);
+    const queue = [...pending.slice(index + 1), ...pending.slice(0, index)];
+    return async () => {
+      if (isEnabled('goToNextChange', view) && !manager.file(current.uri)?.pending) {
+        const next = queue.map((file) => manager.file(file.uri)).find((file) => file?.pending);
+        if (next) {
+          await openChanges(next);
+        }
+      }
+    };
+  };
+
   return vscode.Disposable.from(
     register('refresh', () => manager.refresh()),
     register('viewAsTree', () => view.setLayout('tree')),
@@ -89,7 +112,9 @@ export function registerCommands(
       register(name, async (target: Target, selection?: ChangesNode[]) => {
         const files = filesFor(target, selection);
         if (!includesFolder(target, selection) || (await confirmApprove(files))) {
+          const goOn = planNextFile(activeUri());
           await byReview(files, (review, own) => review.approve(own));
+          await goOn();
         }
       }),
     ),
@@ -99,9 +124,12 @@ export function registerCommands(
       ),
     ),
     ...['rejectFile', 'rejectFolder'].map((name) =>
-      register(name, (target: Target, selection?: ChangesNode[]) =>
-        rejectFiles(filesFor(target, selection)),
-      ),
+      register(name, async (target: Target, selection?: ChangesNode[]) => {
+        const files = filesFor(target, selection);
+        const goOn = planNextFile(activeUri());
+        await rejectFiles(files);
+        await goOn();
+      }),
     ),
     register('rejectAll', () => rejectFiles(manager.files)),
 
@@ -111,18 +139,22 @@ export function registerCommands(
 
     register('approveChange', async (uri?: vscode.Uri, key?: string) => {
       const { file, document, reviewed, hunk } = findChange(manager, uri, key);
+      const goOn = planNextFile(file.uri);
       await file.review.approveText(file, applyHunk(reviewed, hunk));
       if (isEnabled('goToNextChange', view)) {
         goToChangeAfter(manager, document, hunk);
       }
+      await goOn();
     }),
 
     register('rejectChange', async (uri?: vscode.Uri, key?: string) => {
-      const { document, hunk } = findChange(manager, uri, key);
+      const { file, document, hunk } = findChange(manager, uri, key);
+      const goOn = planNextFile(file.uri);
       await revertHunks(document, [hunk]);
       if (isEnabled('goToNextChange', view)) {
         goToChangeAfter(manager, document, hunk);
       }
+      await goOn();
     }),
 
     register('nextChange', async (uri?: vscode.Uri, key?: string) => {

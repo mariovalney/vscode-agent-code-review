@@ -416,11 +416,11 @@
           ],
           "default": "on-reviewing",
           "enumDescriptions": [
-            "The cursor stays where it is.",
-            "The cursor always moves to the next change.",
-            "The cursor moves to the next change while the Agent Code Review view is visible."
+            "Nothing moves.",
+            "Always goes to the next change.",
+            "Goes to the next change while the Agent Code Review view is visible."
           ],
-          "description": "Whether to go to the next pending change of the file after approving or rejecting one."
+          "description": "Whether to go to the next pending change after approving or rejecting one. After the last change of a file, the next pending file opens."
         },
         "agentCodeReview.exclude": {
           "type": "object",

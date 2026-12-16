@@ -200,6 +200,40 @@ async function suite(manager: ReviewManager): Promise<void> {
   await invoke('approveFile', uriOf('src/staged.ts'));
   step('goes to the next change according to the setting');
 
+  await vscode.commands.executeCommand('agentCodeReview.changes.focus');
+  await invoke('markPending', uriOf('src/staged.ts'));
+  const order = names(true);
+  const after = (path: string) => order[(order.indexOf(path) + 1) % order.length];
+  await invoke('openChange', uriOf('src/staged.ts'));
+  await invoke('approveChange');
+  assert.equal(active(), 'src/staged.ts');
+  await invoke('approveChange');
+  assert.ok(!names(true).includes('src/staged.ts'));
+  await until('the next file opens', () => {
+    const front = vscode.window.tabGroups.activeTabGroup.activeTab?.label;
+    return front?.startsWith((after('src/staged.ts') ?? '').split('/').at(-1) ?? '?');
+  });
+  await invoke('openChange', uriOf('src/app.ts'));
+  await invoke('approveFile');
+  assert.equal(active(), after('src/app.ts'));
+  await invoke('markPending', uriOf('src/app.ts'));
+
+  write('src/staged.ts', 'a\nb\nC\nd\n');
+  await until('one change is left', () => {
+    const file = manager.file(uriOf('src/staged.ts'));
+    return file?.pending && file.hunks.length > 0;
+  });
+  await invoke('markPending', uriOf('src/staged.ts'));
+  await invoke('openChange', uriOf('src/staged.ts'));
+  await invoke('rejectChange');
+  assert.equal(read('src/staged.ts'), spaced);
+  assert.notEqual(active(), 'src/staged.ts');
+  step('goes to the next file after the last change of one');
+
+  write('src/staged.ts', 'A\nb\nC\nd\n');
+  await until('the file is listed again', () => manager.file(uriOf('src/staged.ts')));
+  await invoke('approveFile', uriOf('src/staged.ts'));
+
   const open = async (path: string, selection?: vscode.Range) => {
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
     await vscode.window.showTextDocument(uriOf(path), { selection });
