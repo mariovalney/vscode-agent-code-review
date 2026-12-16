@@ -76,11 +76,24 @@
           "icon": "media/icon.svg",
           "contextualTitle": "Agent Code Review"
         }
+      ],
+      "explorer": [
+        {
+          "id": "agentCodeReview.explorer",
+          "name": "Agent Code Review",
+          "icon": "media/icon.svg",
+          "contextualTitle": "Agent Code Review",
+          "when": "config.agentCodeReview.showInExplorer"
+        }
       ]
     },
     "viewsWelcome": [
       {
         "view": "agentCodeReview.changes",
+        "contents": "There are no uncommitted changes to review."
+      },
+      {
+        "view": "agentCodeReview.explorer",
         "contents": "There are no uncommitted changes to review."
       }
     ],
@@ -232,104 +245,104 @@
       "view/title": [
         {
           "command": "agentCodeReview.openNext",
-          "when": "view == agentCodeReview.changes && agentCodeReview.hasPending",
+          "when": "view =~ /^agentCodeReview\\./ && agentCodeReview.hasPending",
           "group": "navigation@1"
         },
         {
           "command": "agentCodeReview.rejectAll",
-          "when": "view == agentCodeReview.changes && agentCodeReview.hasPending",
+          "when": "view =~ /^agentCodeReview\\./ && agentCodeReview.hasPending",
           "group": "navigation@2"
         },
         {
           "command": "agentCodeReview.approveAll",
-          "when": "view == agentCodeReview.changes && agentCodeReview.hasPending",
+          "when": "view =~ /^agentCodeReview\\./ && agentCodeReview.hasPending",
           "group": "navigation@3"
         },
         {
           "command": "agentCodeReview.refresh",
-          "when": "view == agentCodeReview.changes",
+          "when": "view =~ /^agentCodeReview\\./",
           "group": "2_refresh"
         },
         {
           "command": "agentCodeReview.viewAsTree",
-          "when": "view == agentCodeReview.changes && agentCodeReview.layout == list",
+          "when": "view =~ /^agentCodeReview\\./ && agentCodeReview.layout == list",
           "group": "1_layout"
         },
         {
           "command": "agentCodeReview.viewAsList",
-          "when": "view == agentCodeReview.changes && agentCodeReview.layout == tree",
+          "when": "view =~ /^agentCodeReview\\./ && agentCodeReview.layout == tree",
           "group": "1_layout"
         }
       ],
       "view/item/context": [
         {
           "command": "agentCodeReview.openFile",
-          "when": "view == agentCodeReview.changes && viewItem =~ /^file/",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem =~ /^file/",
           "group": "inline@1"
         },
         {
           "command": "agentCodeReview.rejectFile",
-          "when": "view == agentCodeReview.changes && viewItem == file.pending",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == file.pending",
           "group": "inline@2"
         },
         {
           "command": "agentCodeReview.approveFile",
-          "when": "view == agentCodeReview.changes && viewItem == file.pending",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == file.pending",
           "group": "inline@3"
         },
         {
           "command": "agentCodeReview.markPending",
-          "when": "view == agentCodeReview.changes && viewItem == file.approved",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == file.approved",
           "group": "inline@3"
         },
         {
           "command": "agentCodeReview.openChange",
-          "when": "view == agentCodeReview.changes && viewItem =~ /^file/",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem =~ /^file/",
           "group": "1_open@1"
         },
         {
           "command": "agentCodeReview.approveFile",
-          "when": "view == agentCodeReview.changes && viewItem == file.pending",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == file.pending",
           "group": "2_review@1"
         },
         {
           "command": "agentCodeReview.rejectFile",
-          "when": "view == agentCodeReview.changes && viewItem == file.pending",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == file.pending",
           "group": "2_review@2"
         },
         {
           "command": "agentCodeReview.markPending",
-          "when": "view == agentCodeReview.changes && viewItem == file.approved",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == file.approved",
           "group": "2_review@3"
         },
         {
           "command": "agentCodeReview.rejectFolder",
-          "when": "view == agentCodeReview.changes && viewItem == folder.pending",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == folder.pending",
           "group": "inline@2"
         },
         {
           "command": "agentCodeReview.rejectFolder",
-          "when": "view == agentCodeReview.changes && viewItem == folder.pending",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == folder.pending",
           "group": "2_review@2"
         },
         {
           "command": "agentCodeReview.approveFolder",
-          "when": "view == agentCodeReview.changes && viewItem == folder.pending",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == folder.pending",
           "group": "inline@3"
         },
         {
           "command": "agentCodeReview.approveFolder",
-          "when": "view == agentCodeReview.changes && viewItem == folder.pending",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == folder.pending",
           "group": "2_review@3"
         },
         {
           "command": "agentCodeReview.markFolderPending",
-          "when": "view == agentCodeReview.changes && viewItem == folder.approved",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == folder.approved",
           "group": "inline@3"
         },
         {
           "command": "agentCodeReview.markFolderPending",
-          "when": "view == agentCodeReview.changes && viewItem == folder.approved",
+          "when": "view =~ /^agentCodeReview\\./ && viewItem == folder.approved",
           "group": "2_review@3"
         }
       ],
@@ -395,7 +408,7 @@
           "enumDescriptions": [
             "Files open in the regular editor.",
             "Files with pending changes open in the review diff.",
-            "Files with pending changes open in the review diff while the Agent Code Review view is visible."
+            "Files with pending changes open in the review diff while the list of changes is visible."
           ],
           "description": "Opens files with pending changes in the review diff, including those opened from links in an agent's chat."
         },
@@ -410,9 +423,14 @@
           "enumDescriptions": [
             "Stays in place.",
             "Goes to the next change.",
-            "Goes to the next change while the Agent Code Review view is visible."
+            "Goes to the next change while the list of changes is visible."
           ],
           "description": "Goes to the next pending change after you approve or reject one. After the last change of a file, the next pending file opens."
+        },
+        "agentCodeReview.showInExplorer": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also shows the list of changes in the Explorer. The Agent Code Review view stays where it is."
         },
         "agentCodeReview.exclude": {
           "type": "object",

@@ -200,6 +200,20 @@ async function suite(manager: ReviewManager): Promise<void> {
   await invoke('approveFile', uriOf('src/staged.ts'));
   step('goes to the next change according to the setting');
 
+  const showInExplorer = (value: boolean | undefined) =>
+    vscode.workspace
+      .getConfiguration('agentCodeReview')
+      .update('showInExplorer', value, vscode.ConfigurationTarget.Global);
+  await invoke('markPending', uriOf('src/staged.ts'));
+  await showInExplorer(true);
+  await vscode.commands.executeCommand('agentCodeReview.explorer.focus');
+  await invoke('openChange', uriOf('src/staged.ts'));
+  await invoke('approveChange');
+  assert.equal(vscode.window.activeTextEditor?.selection.active.line, 2);
+  await showInExplorer(undefined);
+  await invoke('approveFile', uriOf('src/staged.ts'));
+  step('a second list in the Explorer counts as reviewing, if enabled');
+
   await vscode.commands.executeCommand('agentCodeReview.changes.focus');
   await invoke('markPending', uriOf('src/staged.ts'));
   const order = names(true);

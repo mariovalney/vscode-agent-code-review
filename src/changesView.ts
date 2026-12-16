@@ -54,25 +54,29 @@ type Layout = 'tree' | 'list';
 
 const LAYOUT_KEY = 'layout';
 
-/** Lists every uncommitted file, split by review status and not by what is staged. */
+/**
+ * Lists every uncommitted file, split by review status and not by what is staged. The list in the
+ * Explorer only shows if the user turns it on, as decided by the manifest.
+ */
 export class ChangesView implements vscode.TreeDataProvider<ChangesNode>, vscode.Disposable {
   private readonly emitter = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.emitter.event;
   private readonly manager: ReviewManager;
   private readonly memento: vscode.Memento;
-  private readonly view: vscode.TreeView<ChangesNode>;
+  private readonly main: vscode.TreeView<ChangesNode>;
+  private readonly explorer: vscode.TreeView<ChangesNode>;
   private readonly subscription: vscode.Disposable;
 
   constructor(manager: ReviewManager, memento: vscode.Memento) {
     this.manager = manager;
     this.memento = memento;
-    this.view = vscode.window.createTreeView('agentCodeReview.changes', {
-      treeDataProvider: this,
-      canSelectMany: true,
-    });
+    const options = { treeDataProvider: this, canSelectMany: true };
+    this.main = vscode.window.createTreeView('agentCodeReview.changes', options);
+    this.explorer = vscode.window.createTreeView('agentCodeReview.explorer', options);
     this.subscription = vscode.Disposable.from(
       this.emitter,
-      this.view,
+      this.main,
+      this.explorer,
       manager.onDidChange(() => this.update()),
     );
     setContext('layout', this.layout);
@@ -84,7 +88,7 @@ export class ChangesView implements vscode.TreeDataProvider<ChangesNode>, vscode
   }
 
   get visible(): boolean {
-    return this.view.visible;
+    return this.main.visible || this.explorer.visible;
   }
 
   private get layout(): Layout {
@@ -100,7 +104,7 @@ export class ChangesView implements vscode.TreeDataProvider<ChangesNode>, vscode
   private update(): void {
     const pending = this.manager.pendingFiles;
     const tooltip = `${pending.length} ${pending.length === 1 ? 'file' : 'files'} to review`;
-    this.view.badge = pending.length > 0 ? { value: pending.length, tooltip } : undefined;
+    this.main.badge = pending.length > 0 ? { value: pending.length, tooltip } : undefined;
     setContext('hasPending', pending.length > 0);
     setContext(
       'pendingPaths',

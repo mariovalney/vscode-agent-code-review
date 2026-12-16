@@ -26,9 +26,11 @@ Regular editors show pending changes too. New lines are highlighted, and a note 
 
 Files are grouped by folder, and the **…** menu of the view switches to a flat list.
 
-### Showing the list next to the agent
+### Showing the list somewhere else
 
-VS Code can move the list into the side bar of another extension. To put it with Claude Code, run **View: Move View** from the command palette, choose **Changes** under Agent Code Review, and then **Claude Code**. That name appears twice when Claude Code has two places: its list of sessions, in the primary side bar, and its chat, in the secondary one. When the chat is open as an editor tab, choose the list of sessions.
+Turn on `agentCodeReview.showInExplorer` to also have the list in the Explorer. It is a second copy, so the Agent Code Review view stays where it is.
+
+VS Code can also move either list into the side bar of another extension. To put one with Claude Code, run **View: Move View** from the command palette, choose the list, and then **Claude Code**. That name appears twice when Claude Code has two places: its list of sessions, in the primary side bar, and its chat, in the secondary one. When the chat is open as an editor tab, choose the list of sessions.
 
 The editor remembers the place. To undo it, run **View: Reset View Locations**, which resets every view you have moved.
 
@@ -47,13 +49,17 @@ Opens files with pending changes in the review diff, including those you open fr
 
 - `no`: files open in the regular editor.
 - `always`: files with pending changes open in the review diff.
-- `on-reviewing` (default): the same as `always`, but only while the Agent Code Review view is visible.
+- `on-reviewing` (default): the same as `always`, but only while the list of changes is visible.
 
 To open the regular editor anyway, use **Open File** in the list or in the command palette.
 
 ### `agentCodeReview.goToNextChange`
 
 Goes to the next pending change after you approve or reject one. After the last change of a file, the next pending file opens. The values are `off`, `always` and `on-reviewing` (default).
+
+### `agentCodeReview.showInExplorer`
+
+Also shows the list of changes in the Explorer. It is off by default. While that list is visible, the settings above that use `on-reviewing` apply.
 
 ### `agentCodeReview.stageOnApprove`
 
