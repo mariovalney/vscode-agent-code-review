@@ -24,7 +24,13 @@ You can also approve or reject whole files from the list and the editor title, f
 
 Regular editors show pending changes too. New lines are highlighted, and a note tells how many lines were removed. Hover over that line to read them.
 
-Files are grouped by folder, and the **…** menu of the view switches to a flat list. The view can be dragged elsewhere, for example to the secondary side bar, next to the agent's chat.
+Files are grouped by folder, and the **…** menu of the view switches to a flat list.
+
+### Showing the list next to the agent
+
+VS Code can move the list into the side bar of another extension. To put it with Claude Code, run **View: Move View** from the command palette, choose **Changes** under Agent Code Review, and then **Claude Code**. That name appears twice when Claude Code has two places: its list of sessions, in the primary side bar, and its chat, in the secondary one. When the chat is open as an editor tab, choose the list of sessions.
+
+The editor remembers the place. To undo it, run **View: Reset View Locations**, which resets every view you have moved.
 
 ## Approvals
 
