@@ -1,8 +1,12 @@
 # Agent Code Review
 
-A VS Code extension that improves the workflow of reviewing AI work. It also runs in forks such as Cursor.
+Review what your AI agent changed, one change at a time, without touching what is staged.
 
-When your agent finishes, the **Agent Code Review** view lists every uncommitted file. Open one to see its changes inline, in the real and editable file, and decide on each of them. To ask for something different, talk to your agent as usual: the extension has no comments of its own.
+When the agent finishes, the **Agent Code Review** view lists every uncommitted file. Open one to see its changes inline, in the real and editable file, and approve or reject each of them. To ask for something different, talk to your agent as usual: the extension works with any agent, because it only looks at your files.
+
+![The list of changed files next to a review diff, with approve and reject actions below each change](docs/images/review.png)
+
+It runs in VS Code 1.100 or later and in forks such as Cursor. It needs git and a trusted workspace.
 
 ## Reviewing
 
@@ -49,9 +53,9 @@ You can drag the view anywhere VS Code allows, including the secondary side bar,
 - Put patterns in your user settings to apply them everywhere, or in the workspace settings for one project. Both add up, and a workspace can turn off a user pattern by setting it to `false`.
 - Excluded files stay visible in a collapsed **Excluded** group, but they are never pending. Removing the pattern brings them back to review.
 
-### Colours
+### Colors
 
-The extension sets quieter default colours for diffs. They apply to every diff in the editor, because VS Code does not allow colours for a single one. To choose your own:
+The extension sets quieter default colors for diffs. They apply to every diff in the editor, because VS Code does not allow colors for a single one. To choose your own:
 
 ```json
 "workbench.colorCustomizations": {
@@ -62,7 +66,7 @@ The extension sets quieter default colours for diffs. They apply to every diff i
 }
 ```
 
-The two `Text` colours mark the exact words that changed. They are transparent by default here.
+The two `Text` colors mark the exact words that changed. They are transparent by default here.
 
 ## How approvals work
 
@@ -83,13 +87,10 @@ The two `Text` colours mark the exact words that changed. They are transparent b
 - A setting to stage files when they are approved.
 - Showing the list inside the agent's own panel.
 
-## Development
+## Privacy
 
-```sh
-npm install
-npm run check              # types, lint and unit tests
-npm run test:integration   # runs inside a downloaded VS Code
-npm run package            # builds the .vsix
-```
+The extension collects nothing and makes no network requests. It runs git on your machine to read your changes.
 
-Press <kbd>F5</kbd> to try the extension in a new window. To run the integration tests in an editor you already have, set `VSCODE_PATH` to its executable. On Linux, `VSCODE_ARGS="--ozone-platform=headless"` runs them without opening a window.
+## Contributing
+
+The code is open source under the [MIT license](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) to work on it, [SUPPORT.md](SUPPORT.md) to report a problem, and [CHANGELOG.md](CHANGELOG.md) for what is new.

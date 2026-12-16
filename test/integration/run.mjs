@@ -1,5 +1,5 @@
 // Runs the suite inside VS Code, in a throwaway repository.
-// Set VSCODE_PATH to use an installed editor or fork instead of downloading VS Code.
+// See CONTRIBUTING.md for the environment variables it accepts.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -43,6 +43,7 @@ writeFileSync(
 try {
   await runTests({
     vscodeExecutablePath: process.env.VSCODE_PATH,
+    version: process.env.VSCODE_VERSION,
     extensionDevelopmentPath: extension,
     extensionTestsEnv: { SUITE_PASSED_FILE: passed },
     extensionTestsPath: join(extension, 'dist-test/suite.js'),

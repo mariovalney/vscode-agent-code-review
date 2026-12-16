@@ -1,10 +1,21 @@
 {
   "name": "agent-code-review",
   "displayName": "Agent Code Review",
-  "description": "Review what your AI agent changed: approve or reject each change, independently of the git index.",
-  "version": "0.1.0",
-  "private": true,
+  "description": "Review what your AI agent changed: approve or reject each change inline, independently of what is staged in git.",
+  "version": "1.0.0",
   "publisher": "mariovalney",
+  "license": "MIT",
+  "author": "Mário Valney",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#272822",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "homepage": "https://github.com/mariovalney/vscode-agent-code-review#readme",
+  "bugs": {
+    "url": "https://github.com/mariovalney/vscode-agent-code-review/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/mariovalney/vscode-agent-code-review.git"
@@ -17,9 +28,12 @@
     "ai",
     "agent",
     "review",
+    "code review",
     "diff",
+    "git",
     "claude",
-    "codex"
+    "codex",
+    "cursor"
   ],
   "engines": {
     "vscode": "^1.100.0"
