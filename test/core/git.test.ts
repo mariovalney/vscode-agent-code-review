@@ -82,6 +82,22 @@ test('restoring from HEAD keeps the index as it was', async (t) => {
   assert.equal(git('show', ':a[1].txt'), 'staged\n');
 });
 
+test('stages exactly the given files, including deleted and oddly named ones', async (t) => {
+  const { root, git, reader, write } = repository(t);
+  write('gone.txt', 'x\n');
+  write('other.txt', 'x\n');
+  git('add', '.');
+  git('commit', '-qm', 'base');
+  rmSync(join(root, 'gone.txt'));
+  write('other.txt', 'y\n');
+  write('a[1].txt', 'new\n');
+  write('a1.txt', 'new\n');
+  writeFileSync(join(root, '.git/index.lock'), '');
+  setTimeout(() => rmSync(join(root, '.git/index.lock')), 150);
+  await reader.stage(['gone.txt', 'a[1].txt']);
+  assert.equal(git('diff', '--cached', '--name-status'), 'A\ta[1].txt\nD\tgone.txt\n');
+});
+
 test('symlinks are compared by target and never followed', {
   skip: process.platform === 'win32',
 }, async (t) => {

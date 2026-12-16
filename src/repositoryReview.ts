@@ -237,16 +237,44 @@ export class RepositoryReview implements vscode.Disposable {
   }
 
   /** Records what the user has reviewed in the given files, as they were when shown. */
-  approve(files: readonly ReviewFile[]): Promise<void> {
-    return this.setReviewed(files.map((file) => ({ file, reviewed: file.working })));
+  async approve(files: readonly ReviewFile[]): Promise<void> {
+    await this.setReviewed(files.map((file) => ({ file, reviewed: file.working })));
+    await this.stageApproved(files);
   }
 
   markPending(files: readonly ReviewFile[]): Promise<void> {
     return this.setReviewed(files.map((file) => ({ file, reviewed: undefined })));
   }
 
-  approveText(file: ReviewFile, reviewed: string): Promise<void> {
-    return this.setReviewed([{ file, reviewed: textContent(reviewed) }]);
+  async approveText(file: ReviewFile, reviewed: string): Promise<void> {
+    await this.setReviewed([{ file, reviewed: textContent(reviewed) }]);
+    await this.stageApproved([file]);
+  }
+
+  /**
+   * Stages the files that have nothing pending left, if the user wants that. Git stages what is on
+   * disk, so a file with unsaved edits, or written again since it was shown, is left out.
+   */
+  private async stageApproved(files: readonly ReviewFile[]): Promise<void> {
+    const enabled = vscode.workspace
+      .getConfiguration('agentCodeReview', vscode.Uri.file(this.root))
+      .get<boolean>('stageOnApprove', false);
+    if (!enabled) {
+      return;
+    }
+    const paths: string[] = [];
+    await forEachLimited([...files], async ({ path }) => {
+      const file = this.fileMap.get(path);
+      if (file?.state === 'approved') {
+        const onDisk = await this.git.readWorking(path);
+        if (sameContent(onDisk, file.working)) {
+          paths.push(path);
+        }
+      }
+    });
+    if (paths.length > 0) {
+      await this.git.stage(paths);
+    }
   }
 
   restoreFromHead(file: ReviewFile): Promise<void> {

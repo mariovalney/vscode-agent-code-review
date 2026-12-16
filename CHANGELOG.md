@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Shortcuts in the review diff to approve or reject a change and to approve the file.
 - `agentCodeReview.openPendingFilesInReview`, to open files with pending changes in the review, including from links in an agent's chat.
 - `agentCodeReview.goToNextChange`, to go to the next change, or the next file, after approving or rejecting one.
+- `agentCodeReview.stageOnApprove`, off by default, to stage files once they are approved.
 - `agentCodeReview.exclude`, to leave out files that need no review.
 
 [1.0.0]: https://github.com/mariovalney/vscode-agent-code-review/releases/tag/v1.0.0

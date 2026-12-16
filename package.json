@@ -422,6 +422,12 @@
             "type": "boolean"
           },
           "markdownDescription": "[Glob patterns](https://code.visualstudio.com/docs/editor/glob-patterns) of files that need no review, such as `test` or `**/openapi.yaml`. They are relative to the workspace folder, and one that matches a folder covers everything in it. Patterns from user and workspace settings add up. Set one to `false` to turn it off."
+        },
+        "agentCodeReview.stageOnApprove": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Stages a file in git once all its changes are approved."
         }
       }
     }

@@ -1,6 +1,6 @@
 # Agent Code Review
 
-Approve or reject what your AI agent changed, one change at a time. What you have staged in git stays as it is.
+Approve or reject what your AI agent changed, one change at a time, separately from what is staged in git.
 
 The Agent Code Review view lists every uncommitted file. Open one to see its changes inline and decide on each of them. The diff is over the file itself, so you can also edit it there. It works with any agent, because it compares your files with the last commit. If you want something done differently, ask in the agent's own chat.
 
@@ -28,7 +28,7 @@ Files are grouped by folder, and the **…** menu of the view switches to a flat
 
 ## Approvals
 
-- Staging a file does not approve it, and approving a file does not stage it.
+- Staging a file does not approve it. Approving a file does not stage it either, unless you turn on `agentCodeReview.stageOnApprove`.
 - If the agent edits a file you already approved, only the new edits become pending.
 - An approval lasts until the file is committed. Files left out of the commit keep theirs. If you commit only part of a file, the rest of it becomes pending again.
 - Approvals are saved in the editor's workspace storage, outside your project.
@@ -48,6 +48,10 @@ To open the regular editor anyway, use **Open File** in the list or in the comma
 ### `agentCodeReview.goToNextChange`
 
 Goes to the next pending change after you approve or reject one. After the last change of a file, the next pending file opens. The values are `off`, `always` and `on-reviewing` (default).
+
+### `agentCodeReview.stageOnApprove`
+
+Stages a file in git once all its changes are approved. It is off by default. Files with unsaved edits are not staged, and marking a file as pending does not unstage it.
 
 ### `agentCodeReview.exclude`
 
@@ -88,11 +92,6 @@ The last two digits of each color are its opacity. These settings affect every d
 - Binary files, files that are not UTF-8 and files over 5 MB can only be approved or rejected as a whole.
 - Changes that affect only line endings or file permissions are not listed.
 - A renamed file is listed as one deleted file and one added file.
-
-## Ideas for later
-
-- A setting to stage files when they are approved.
-- Showing the list inside the agent's own panel.
 
 ## Privacy
 

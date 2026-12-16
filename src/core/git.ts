@@ -10,6 +10,8 @@ export interface HeadEntry {
 
 const SYMLINK_MODE = '120000';
 const MAX_PATH_ARGS = 500;
+const LOCK_ATTEMPTS = 5;
+const LOCK_DELAY = 100;
 
 /**
  * Reads the repository directly instead of through the git extension, whose lists depend on user
@@ -98,9 +100,26 @@ export class Git {
     await this.run(['--literal-pathspecs', 'restore', '--source=HEAD', '--worktree', '--', path]);
   }
 
-  private run(args: string[]): Promise<Buffer> {
+  /** Stages files as they are on disk, including deleted ones. */
+  async stage(paths: readonly string[]): Promise<void> {
+    const args = ['--literal-pathspecs', 'add', '--all', '--pathspec-from-file=-'];
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.run([...args, '--pathspec-file-nul'], paths.join('\0'));
+        return;
+      } catch (error) {
+        // Another git process, often the one of the editor, may hold the index for a moment.
+        if (attempt === LOCK_ATTEMPTS || !String(error).includes('index.lock')) {
+          throw error;
+        }
+        await new Promise((resolve) => setTimeout(resolve, LOCK_DELAY * attempt));
+      }
+    }
+  }
+
+  private run(args: string[], input?: string): Promise<Buffer> {
     return new Promise((resolve, reject) => {
-      execFile(
+      const child = execFile(
         this.executable,
         args,
         {
@@ -120,6 +139,9 @@ export class Git {
           }
         },
       );
+      if (input !== undefined) {
+        child.stdin?.end(input);
+      }
     });
   }
 }

@@ -230,6 +230,27 @@ async function suite(manager: ReviewManager): Promise<void> {
   assert.notEqual(active(), 'src/staged.ts');
   step('goes to the next file after the last change of one');
 
+  const stageOnApprove = (value: boolean | undefined) =>
+    vscode.workspace
+      .getConfiguration('agentCodeReview')
+      .update('stageOnApprove', value, vscode.ConfigurationTarget.Global);
+  const staged = () => git('diff', '--cached', '--name-only').trim().split('\n').filter(Boolean);
+  git('reset', '-q');
+  await stageOnApprove(true);
+  write('src/staged.ts', 'A\nb\nC\nd\n');
+  await until('two changes are pending', () => {
+    return manager.file(uriOf('src/staged.ts'))?.hunks.length === 2;
+  });
+  await invoke('openChange', uriOf('src/staged.ts'));
+  await invoke('approveChange');
+  assert.deepEqual(staged(), []);
+  await invoke('approveChange');
+  assert.deepEqual(staged(), ['src/staged.ts']);
+  await stageOnApprove(undefined);
+  git('reset', '-q');
+  step('stages a file once it is approved, if enabled');
+  await invoke('markPending', uriOf('src/staged.ts'));
+
   write('src/staged.ts', 'A\nb\nC\nd\n');
   await until('the file is listed again', () => manager.file(uriOf('src/staged.ts')));
   await invoke('approveFile', uriOf('src/staged.ts'));
