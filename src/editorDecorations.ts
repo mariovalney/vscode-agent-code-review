@@ -3,11 +3,12 @@ import { anchorLine, changesIn } from './changes.ts';
 import type { Hunk } from './core/hunks.ts';
 import { REVIEW_SCHEME } from './reviewDocuments.ts';
 import type { ReviewManager } from './reviewManager.ts';
+import { onDidChangeShowsChangesInEditor, showsChangesInEditor } from './settings.ts';
 
 const color = (id: string) => new vscode.ThemeColor(id);
 
 /**
- * Marks the pending changes in regular editors. Extensions cannot insert the removed lines there,
+ * Marks the pending changes in regular editors, if the user wants that. Extensions cannot insert the removed lines there,
  * so a note says how many there were and shows them on hover.
  */
 export class EditorDecorations implements vscode.Disposable {
@@ -38,6 +39,7 @@ export class EditorDecorations implements vscode.Disposable {
       manager.onDidChange(update),
       vscode.window.onDidChangeVisibleTextEditors(update),
       vscode.window.tabGroups.onDidChangeTabs(update),
+      onDidChangeShowsChangesInEditor(update),
     );
     update();
   }
@@ -63,7 +65,8 @@ export class EditorDecorations implements vscode.Disposable {
 
   private decorate(editor: vscode.TextEditor): void {
     const { document } = editor;
-    const file = isInDiff(editor) ? undefined : this.manager.file(document.uri);
+    const shown = showsChangesInEditor(document.uri) && !isInDiff(editor);
+    const file = shown ? this.manager.file(document.uri) : undefined;
     const hunks = file ? changesIn(file, document) : [];
     editor.setDecorations(
       this.added,

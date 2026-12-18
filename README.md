@@ -22,9 +22,20 @@ On macOS, use <kbd>Cmd</kbd>. These shortcuts replace the editor's own only whil
 
 You can also approve or reject whole files from the list and the editor title, folders from the list, and everything at once from the view title. Approving a folder asks for confirmation, and so does rejecting anything larger than a single change. To take back the approvals of a file, use **Mark File as Pending** in the list.
 
-Regular editors show pending changes too. New lines are highlighted, and a note tells how many lines were removed. Hover over that line to read them.
-
 Files are grouped by folder, and the **…** menu of the view switches to a flat list.
+
+### Working while you review
+
+By default, changes are only marked in the review diff. While the list is visible, files with pending changes open in it. When you want to write code, hide the list: files open in the regular editor, and nothing is marked as you type. What you typed is in the list too, for when you go back to reviewing.
+
+If you prefer to see the changes in the file itself and never be taken to the diff, use these settings:
+
+```json
+"agentCodeReview.showChangesInEditor": true,
+"agentCodeReview.openPendingFilesInReview": "no"
+```
+
+The list still opens the review diff when you select a file in it.
 
 ### Showing the list somewhere else
 
@@ -56,6 +67,10 @@ To open the regular editor anyway, use **Open File** in the list or in the comma
 ### `agentCodeReview.goToNextChange`
 
 Goes to the next pending change after you approve or reject one. After the last change of a file, the next pending file opens. The values are `off`, `always` and `on-reviewing` (default).
+
+### `agentCodeReview.showChangesInEditor`
+
+Marks pending changes in regular editors too. It is off by default. New lines are highlighted, a note tells how many lines were removed, and the approve and reject actions are below each change. Hover over the note's line to read what was removed. The marks include what you type yourself, because the extension does not know who made a change.
 
 ### `agentCodeReview.showInExplorer`
 
@@ -100,6 +115,7 @@ The last two digits of each color are its opacity. These settings affect every d
 ## Limitations
 
 - VS Code does not let extensions draw removed lines inside a regular editor. To see them in place, open the review diff.
+- If a file is open in the review diff and in a regular editor side by side, the actions below each change appear in both.
 - The extension turns on `diffEditor.codeLens` by default, because the actions below each change depend on it. Other diffs then show code lenses too.
 - Binary files, files that are not UTF-8 and files over 5 MB can only be approved or rejected as a whole.
 - Changes that affect only line endings or file permissions are not listed.

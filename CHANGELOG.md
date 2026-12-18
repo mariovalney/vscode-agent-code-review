@@ -2,6 +2,16 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-18
+
+### Added
+
+- `agentCodeReview.showChangesInEditor`, to show pending changes, and the actions on them, in regular editors.
+
+### Changed
+
+- Regular editors no longer show pending changes by default. Turn on `agentCodeReview.showChangesInEditor` to get them back.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
@@ -18,4 +28,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `agentCodeReview.stageOnApprove`, off by default, to stage files once they are approved.
 - `agentCodeReview.exclude`, to leave out files that need no review.
 
+[1.1.0]: https://github.com/mariovalney/vscode-agent-code-review/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mariovalney/vscode-agent-code-review/releases/tag/v1.0.0

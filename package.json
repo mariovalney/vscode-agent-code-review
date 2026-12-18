@@ -2,7 +2,7 @@
   "name": "agent-code-review",
   "displayName": "Agent Code Review",
   "description": "Approve or reject what your AI agent changed, one change at a time, without touching what is staged in git.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "mariovalney",
   "license": "MIT",
   "author": "Mário Valney",
@@ -426,6 +426,12 @@
             "Goes to the next change while the list of changes is visible."
           ],
           "description": "Goes to the next pending change after you approve or reject one. After the last change of a file, the next pending file opens."
+        },
+        "agentCodeReview.showChangesInEditor": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Shows pending changes, and the actions to approve or reject them, in regular editors too, and not only in the review diff."
         },
         "agentCodeReview.showInExplorer": {
           "type": "boolean",

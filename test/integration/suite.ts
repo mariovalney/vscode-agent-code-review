@@ -131,6 +131,7 @@ async function suite(manager: ReviewManager): Promise<void> {
   assert.equal(manager.file(uriOf('src/app.ts'))?.hunks.length, 1);
   step('a new agent edit to an approved file shows only what is new');
 
+  await invoke('openChange', uriOf('src/app.ts'));
   const stale = (await lensesOf('src/app.ts')).find(({ command }) => command.endsWith('eChange'));
   write('src/app.ts', reviewed.replace('line 9\n', 'line 9 again\n'));
   await until('the new edit is loaded', async () => {
@@ -300,6 +301,21 @@ async function suite(manager: ReviewManager): Promise<void> {
   assert.equal(active(), 'src/new.ts');
   await setting('no');
   step('opens pending files in the review according to the setting');
+
+  await open('src/new.ts');
+  assert.equal(active(), false);
+  assert.deepEqual(await lensesOf('src/new.ts'), []);
+  await vscode.workspace
+    .getConfiguration('agentCodeReview')
+    .update('showChangesInEditor', true, vscode.ConfigurationTarget.Global);
+  await until('the actions show', async () => (await lensesOf('src/new.ts')).length > 0);
+  await vscode.workspace
+    .getConfiguration('agentCodeReview')
+    .update('showChangesInEditor', undefined, vscode.ConfigurationTarget.Global);
+  await until('the actions are gone', async () => (await lensesOf('src/new.ts')).length === 0);
+  await invoke('openChange', uriOf('src/new.ts'));
+  await until('the diff has them', async () => (await lensesOf('src/new.ts')).length > 0);
+  step('regular editors show changes according to the setting');
 
   const exclude = (patterns: object | undefined, target: vscode.ConfigurationTarget) =>
     vscode.workspace.getConfiguration('agentCodeReview').update('exclude', patterns, target);

@@ -29,7 +29,18 @@ export function activeUri(): vscode.Uri | undefined {
 
 /** Whether the active tab is one of the diffs opened by this extension. */
 export function isReviewing(): boolean {
-  const input = activeInput();
+  return isReview(activeInput());
+}
+
+/** Whether a file is in front in one of those diffs, in any editor group. */
+export function isInReview(uri: vscode.Uri): boolean {
+  return vscode.window.tabGroups.all.some(({ activeTab }) => {
+    const input = activeTab?.input;
+    return isReview(input) && input.modified.toString() === uri.toString();
+  });
+}
+
+function isReview(input: unknown): input is vscode.TabInputTextDiff {
   return input instanceof vscode.TabInputTextDiff && input.original.scheme === REVIEW_SCHEME;
 }
 

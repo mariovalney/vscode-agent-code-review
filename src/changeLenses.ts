@@ -1,9 +1,14 @@
 import * as vscode from 'vscode';
 import { anchorLine, changesIn } from './changes.ts';
 import { type Hunk, hunkKey } from './core/hunks.ts';
+import { isInReview } from './reviewDocuments.ts';
 import type { ReviewManager } from './reviewManager.ts';
+import { onDidChangeShowsChangesInEditor, showsChangesInEditor } from './settings.ts';
 
-/** Shows the review actions below each pending change, in the file and in its diff. */
+/**
+ * Shows the review actions below each pending change. They belong to the document, so every editor
+ * of a file has them while its review diff is in front.
+ */
 export class ChangeLenses implements vscode.CodeLensProvider, vscode.Disposable {
   private readonly emitter = new vscode.EventEmitter<void>();
   readonly onDidChangeCodeLenses = this.emitter.event;
@@ -12,9 +17,12 @@ export class ChangeLenses implements vscode.CodeLensProvider, vscode.Disposable 
 
   constructor(manager: ReviewManager) {
     this.manager = manager;
+    const update = () => this.emitter.fire();
     this.subscription = vscode.Disposable.from(
       this.emitter,
-      manager.onDidChange(() => this.emitter.fire()),
+      manager.onDidChange(update),
+      vscode.window.tabGroups.onDidChangeTabs(update),
+      onDidChangeShowsChangesInEditor(update),
       vscode.languages.registerCodeLensProvider({ scheme: 'file' }, this),
     );
   }
@@ -25,7 +33,7 @@ export class ChangeLenses implements vscode.CodeLensProvider, vscode.Disposable 
 
   provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
     const file = this.manager.file(document.uri);
-    if (!file?.pending) {
+    if (!file?.pending || !(isInReview(document.uri) || showsChangesInEditor(document.uri))) {
       return [];
     }
     if (file.reviewed.kind !== 'text') {
